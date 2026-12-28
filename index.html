@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نظام حجز مواعيد مناقشة المشاريع النهائية</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand-icon" aria-hidden="true">▦</div>
+      <div>
+        <h1>مناقشة المشاريع النهائية</h1>
+        <p>احجز موعد مناقشة مشروعك مع محاضر المساق بسهولة</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- شريط مراحل الحجز -->
+    <nav class="stepper" aria-label="مراحل الحجز">
+      <div class="step active" data-step="1">
+        <span class="step-num">1</span>
+        <span class="step-label">المساق</span>
+      </div>
+      <div class="step" data-step="2">
+        <span class="step-num">2</span>
+        <span class="step-label">المحاضر</span>
+      </div>
+      <div class="step" data-step="3">
+        <span class="step-num">3</span>
+        <span class="step-label">اليوم</span>
+      </div>
+      <div class="step" data-step="4">
+        <span class="step-num">4</span>
+        <span class="step-label">الموعد</span>
+      </div>
+    </nav>
+
+    <!-- رسائل التنبيه العامة -->
+    <div id="globalMessage" class="global-message hidden" role="status" aria-live="polite"></div>
+
+    <!-- المرحلة 1: اختيار المساق -->
+    <section id="step1" class="card-section">
+      <div class="section-head">
+        <h2>اختر المساق</h2>
+        <p>المساقات المتاحة لمناقشة المشاريع النهائية</p>
+      </div>
+      <div id="coursesContainer" class="cards-grid"></div>
+    </section>
+
+    <!-- المرحلة 2: اختيار المحاضر -->
+    <section id="step2" class="card-section hidden">
+      <div class="section-head">
+        <h2>اختر المحاضر</h2>
+        <p id="selectedCourseSubtitle"></p>
+      </div>
+      <div id="lecturersContainer" class="cards-grid"></div>
+      <div class="actions-bar">
+        <button type="button" class="btn btn-secondary" id="backToCourses">العودة إلى المساقات</button>
+      </div>
+    </section>
+
+    <!-- المرحلة 3: اختيار اليوم -->
+    <section id="step3" class="card-section hidden">
+      <div class="section-head">
+        <h2>اختر يوم المناقشة</h2>
+        <p id="selectedLecturerSubtitle"></p>
+      </div>
+      <div id="daysContainer" class="cards-grid"></div>
+      <div class="actions-bar">
+        <button type="button" class="btn btn-secondary" id="backToLecturers">العودة إلى المحاضرين</button>
+      </div>
+    </section>
+
+    <!-- المرحلة 4: اختيار الفترة الزمنية ونموذج البيانات -->
+    <section id="step4" class="card-section hidden">
+      <div class="section-head">
+        <h2>اختر موعد المناقشة</h2>
+        <p id="selectedDaySubtitle"></p>
+      </div>
+
+      <div class="booking-layout">
+        <!-- لوحة الفترات الزمنية -->
+        <div class="slots-panel">
+          <div class="slots-header">
+            <h3>الفترات الزمنية</h3>
+            <span class="meta-badge" id="slotDurationLabel">20 دقيقة لكل فترة</span>
+          </div>
+
+          <div id="slotsBeforeBreak" class="slots-grid"></div>
+
+          <div class="break-banner" id="breakBanner">
+            استراحة من 11:00 إلى 12:00
+          </div>
+
+          <div id="slotsAfterBreak" class="slots-grid"></div>
+
+          <div class="legend">
+            <span><i class="dot available"></i> متاح</span>
+            <span><i class="dot selected"></i> مختار</span>
+            <span><i class="dot booked"></i> محجوز</span>
+            <span><i class="dot break"></i> استراحة</span>
+          </div>
+
+          <div class="actions-bar">
+            <button type="button" class="btn btn-secondary" id="backToDays">العودة إلى الأيام</button>
+          </div>
+        </div>
+
+        <!-- لوحة نموذج بيانات الطالب -->
+        <aside class="form-panel">
+          <h3>بيانات الطالب</h3>
+
+          <div id="noSlotNotice" class="empty-slot-box">
+            <div class="clock-icon" aria-hidden="true">🕒</div>
+            <p class="empty-title">اختر فترة متاحة</p>
+            <p class="empty-desc">سيظهر نموذج تسجيل بيانات الطالب هنا</p>
+          </div>
+
+          <form id="bookingForm" class="booking-form hidden" novalidate>
+            <div class="selected-slot-box">
+              <span>الموعد المختار</span>
+              <strong id="chosenSlotText">—</strong>
+            </div>
+
+            <div class="form-group">
+              <label for="studentName">الاسم الكامل <span class="req">*</span></label>
+              <input
+                type="text"
+                id="studentName"
+                name="studentName"
+                placeholder="مثال: أحمد محمد علي"
+                minlength="3"
+                maxlength="100"
+                required
+              />
+              <small class="error-text" id="studentNameError"></small>
+            </div>
+
+            <div class="form-group">
+              <label for="studentId">الرقم الجامعي <span class="req">*</span></label>
+              <input
+                type="text"
+                id="studentId"
+                name="studentId"
+                placeholder="مثال: 2320220737"
+                inputmode="numeric"
+                pattern="^\d{10}$"
+                minlength="10"
+                maxlength="10"
+                required
+              />
+              <small class="error-text" id="studentIdError"></small>
+            </div>
+
+            <div class="form-group">
+              <label for="studentEmail">البريد الإلكتروني <span class="req">*</span></label>
+              <input
+                type="email"
+                id="studentEmail"
+                name="studentEmail"
+                placeholder="student@example.com"
+                maxlength="100"
+                required
+              />
+              <small class="error-text" id="studentEmailError"></small>
+            </div>
+
+            <div class="form-group">
+              <label for="projectTitle">عنوان المشروع <span class="req">*</span></label>
+              <input
+                type="text"
+                id="projectTitle"
+                name="projectTitle"
+                placeholder="مثال: نظام إدارة المكتبة"
+                minlength="5"
+                maxlength="100"
+                required
+              />
+              <small class="error-text" id="projectTitleError"></small>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">تأكيد الحجز</button>
+          </form>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>تطبيق تعليمي: البيانات محفوظة محلياً في هذا المتصفح فقط (localStorage)</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
